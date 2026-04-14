@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Harian Deow</title>
+    
+    <!-- Google Fonts: Poppins untuk tampilan Aesthetic -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS (via CDN untuk GitHub Pages) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        soft: {
+                            pink: '#FFE5EC',
+                            blue: '#E5F0FF',
+                            green: '#E5FFEF',
+                            purple: '#F0E5FF',
+                            yellow: '#FFF5E5'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Animasi Kustom */
+        body {
+            /* Background gradient pastel yang soft */
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            background-attachment: fixed;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.05);
+        }
+
+        .task-item {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: slideUp 0.4s ease-out forwards;
+        }
+        
+        .task-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+
+        .checkbox-custom {
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            outline: none;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox-custom:checked {
+            background-color: #8b5cf6; /* Soft Purple */
+            border-color: #8b5cf6;
+        }
+
+        .checkbox-custom:checked::after {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            color: white;
+            font-size: 12px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .completed-text {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Scrollbar Aesthetic */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-700 min-h-screen flex items-center justify-center p-4 md:p-8 antialiased">
+
+    <!-- Kontainer Utama -->
+    <div class="glass-card w-full max-w-lg rounded-[2rem] p-6 md:p-8 relative overflow-hidden">
+        
+        <!-- Ornamen Dekoratif (Lingkaran Blur) -->
+        <div class="absolute -top-16 -right-16 w-32 h-32 bg-purple-300 rounded-full mix-blend-multiply filter blur-2xl opacity-50"></div>
+        <div class="absolute -bottom-16 -left-16 w-32 h-32 bg-pink-300 rounded-full mix-blend-multiply filter blur-2xl opacity-50"></div>
+
+        <!-- Header -->
+        <div class="relative z-10 mb-8">
+            <h1 class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-violet-500 to-fuchsia-500">
+                Halo, Deow! ✨
+            </h1>
+            <p class="text-slate-500 mt-1 font-medium" id="current-date">Memuat tanggal...</p>
+        </div>
+
+        <!-- Form Tambah Jadwal -->
+        <form id="task-form" class="relative z-10 mb-8 space-y-4 bg-white/50 p-4 rounded-2xl border border-white/60">
+            <div>
+                <input type="text" id="task-input" placeholder="Apa rencanamu hari ini, Deow?" required
+                    class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white/80 focus:outline-none focus:ring-2 focus:ring-violet-300 transition-all placeholder:text-slate-400">
+            </div>
+            
+            <div class="flex gap-3">
+                <input type="time" id="time-input" required
+                    class="w-1/3 px-4 py-3 rounded-xl border border-slate-200 bg-white/80 focus:outline-none focus:ring-2 focus:ring-violet-300 transition-all text-sm text-slate-600">
+                
+                <select id="category-input" 
+                    class="w-2/3 px-4 py-3 rounded-xl border border-slate-200 bg-white/80 focus:outline-none focus:ring-2 focus:ring-violet-300 transition-all text-sm text-slate-600 cursor-pointer">
+                    <option value="Rutinitas" data-color="blue">🔄 Rutinitas</option>
+                    <option value="Hobi" data-color="pink">🎨 Hobi</option>
+                    <option value="Pekerjaan" data-color="yellow">💻 Pekerjaan</option>
+                    <option value="Santai" data-color="green">☕ Waktu Santai</option>
+                </select>
+            </div>
+            
+            <button type="submit" 
+                class="w-full py-3 rounded-xl bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white font-semibold shadow-lg shadow-violet-200 hover:shadow-violet-300 hover:-translate-y-0.5 transition-all active:scale-95 flex items-center justify-center gap-2">
+                <i class="fas fa-plus"></i> Tambah Kegiatan
+            </button>
+        </form>
+
+        <!-- Daftar Jadwal -->
+        <div class="relative z-10">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold text-slate-700">Jadwal Hari Ini</h2>
+                <span id="task-counter" class="text-xs font-semibold bg-violet-100 text-violet-600 px-3 py-1 rounded-full">0 Kegiatan</span>
+            </div>
+            
+            <ul id="task-list" class="space-y-3 max-h-[350px] overflow-y-auto pr-2 pb-4">
+                <!-- List Item akan masuk kesini via JavaScript -->
+            </ul>
+
+            <!-- State Kosong -->
+            <div id="empty-state" class="hidden flex-col items-center justify-center py-8 text-center">
+                <div class="w-24 h-24 bg-soft-blue rounded-full flex items-center justify-center mb-4">
+                    <i class="fas fa-ghost text-4xl text-blue-300"></i>
+                </div>
+                <p class="text-slate-500 font-medium">Belum ada jadwal nih, Deow.</p>
+                <p class="text-slate-400 text-sm">Ayo tambahkan aktivitas serumu hari ini!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Interaktif -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- SET TANGGAL ---
+            const dateElement = document.getElementById('current-date');
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            dateElement.textContent = new Date().toLocaleDateString('id-ID', options);
+
+            // --- DEKLARASI VARIABEL ---
+            const taskForm = document.getElementById('task-form');
+            const taskInput = document.getElementById('task-input');
+            const timeInput = document.getElementById('time-input');
+            const categoryInput = document.getElementById('category-input');
+            const taskList = document.getElementById('task-list');
+            const emptyState = document.getElementById('empty-state');
+            const taskCounter = document.getElementById('task-counter');
+
+            // --- KONFIGURASI WARNA KATEGORI ---
+            const categoryStyles = {
+                'Rutinitas': 'bg-blue-50 text-blue-600 border-blue-200',
+                'Hobi': 'bg-pink-50 text-pink-600 border-pink-200',
+                'Pekerjaan': 'bg-amber-50 text-amber-600 border-amber-200',
+                'Santai': 'bg-emerald-50 text-emerald-600 border-emerald-200'
+            };
+
+            // --- AMBIL DATA DARI LOCAL STORAGE ---
+            let tasks = JSON.parse(localStorage.getItem('deowTasks')) || [];
+
+            // --- FUNGSI RENDER TAMPILAN ---
+            function renderTasks() {
+                taskList.innerHTML = ''; // Bersihkan list
+                
+                // Urutkan berdasarkan waktu
+                tasks.sort((a, b) => a.time.localeCompare(b.time));
+
+                if (tasks.length === 0) {
+                    emptyState.classList.remove('hidden');
+                    emptyState.classList.add('flex');
+                } else {
+                    emptyState.classList.add('hidden');
+                    emptyState.classList.remove('flex');
+                }
+
+                taskCounter.textContent = `${tasks.length} Kegiatan`;
+
+                tasks.forEach(task => {
+                    const li = document.createElement('li');
+                    li.className = `task-item bg-white border border-slate-100 rounded-2xl p-4 flex items-center justify-between gap-4 ${task.completed ? 'opacity-70 bg-slate-50' : ''}`;
+                    
+                    const badgeStyle = categoryStyles[task.category] || 'bg-gray-100 text-gray-600 border-gray-200';
+
+                    li.innerHTML = `
+                        <div class="flex items-center gap-4 flex-1">
+                            <input type="checkbox" class="checkbox-custom" 
+                                ${task.completed ? 'checked' : ''} 
+                                onchange="toggleTask(${task.id})">
+                            
+                            <div class="flex-1 min-w-0">
+                                <p class="font-medium text-slate-700 truncate ${task.completed ? 'completed-text' : ''}">
+                                    ${task.text}
+                                </p>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded flex items-center gap-1">
+                                        <i class="far fa-clock"></i> ${task.time}
+                                    </span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeStyle}">
+                                        ${task.category}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button onclick="deleteTask(${task.id})" class="w-8 h-8 flex items-center justify-center rounded-full text-red-400 hover:bg-red-50 hover:text-red-500 transition-colors flex-shrink-0">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    `;
+                    
+                    taskList.appendChild(li);
+                });
+            }
+
+            // --- FUNGSI TAMBAH KEGIATAN ---
+            taskForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const newTask = {
+                    id: Date.now(),
+                    text: taskInput.value.trim(),
+                    time: timeInput.value,
+                    category: categoryInput.value,
+                    completed: false
+                };
+
+                tasks.push(newTask);
+                saveData();
+                renderTasks();
+                
+                // Reset form (kecuali kategori)
+                taskInput.value = '';
+                timeInput.value = '';
+                taskInput.focus();
+            });
+
+            // --- FUNGSI UBAH STATUS (CEKLIS) ---
+            window.toggleTask = function(id) {
+                tasks = tasks.map(task => {
+                    if (task.id === id) {
+                        return { ...task, completed: !task.completed };
+                    }
+                    return task;
+                });
+                saveData();
+                renderTasks();
+            };
+
+            // --- FUNGSI HAPUS KEGIATAN ---
+            window.deleteTask = function(id) {
+                // Animasi hapus sederhana
+                const taskElements = document.querySelectorAll('.task-item');
+                tasks = tasks.filter(task => task.id !== id);
+                saveData();
+                renderTasks();
+            };
+
+            // --- FUNGSI SIMPAN KE LOCAL STORAGE ---
+            function saveData() {
+                localStorage.setItem('deowTasks', JSON.stringify(tasks));
+            }
+
+            // --- RENDER PERTAMA KALI ---
+            renderTasks();
+        });
+    </script>
+</body>
+</html>
